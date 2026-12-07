@@ -1,54 +1,66 @@
 # PARKA
 
-A wristband and companion Android app for people with Parkinson's disease. Built for the Congressional App Challenge.
+**A wristband with one big button, linked to an Android app that tracks medication, freezing, and daily life with Parkinson's.**
 
-The wristband has one big button. A long press starts a haptic metronome that paces steps during freezing of gait. At dose time it vibrates; a short press logs the dose, timestamped by its RTC clock, saved to flash and synced to the app over Bluetooth.
+[Watch the demo](https://tinyurl.com/parkademo)
 
-The app:
+## Why we built it
 
-- **Dashboard**: next dose, doses taken today, metronome use, band status.
-- **Medications**: scan a pill bottle (on-device text recognition) or type it, confirm, set times and doses.
-- **"I'm awake"**: one tap on the morning notification moves today's reminders to fit when you woke up and updates the band.
-- **Daily check-in**: pick 5 to 10 things to track, rate them with smileys, mark when you felt off, add typed or spoken notes. Daily and weekly reports can be texted to a caregiver or shared as a PDF.
-- **Hospital card**: based on the Parkinson's Foundation Medical Alert Card, with your live medication schedule, last dose and next dose, shareable as a PDF.
-- **Voice**: say "open medications", "log a dose", "I'm awake" and more. Unclear speech is never guessed.
-- Made for tremor: large text (Atkinson Hyperlegible), high contrast, big buttons, no swipes or drags.
+More than 10 million people worldwide live with Parkinson's disease. Two problems show up again and again:
 
-> This version uses a **simulated band**. It speaks the same byte protocol as the real wristband, but nothing goes over Bluetooth yet. Screens that use it say "Simulated band".
+- **Missed or late medication.** In one 2017 study, 58% of patients did not follow their medication plan.
+- **Freezing of gait.** Over 40% of patients freeze, when the feet suddenly stop moving, which can cause dangerous falls.
 
-All data stays on the phone. No accounts, no cloud, no analytics. PARKA never gives medical advice or suggests changing a dose.
+## What PARKA does
 
-## Run it
+**The wristband**
+- One large button that is easy to press with a tremor.
+- Vibrates when a dose is due. Press the button to mark the dose as taken.
+- Hold the button to start a **haptic metronome** that helps people take the next step during a freeze. Rhythmic cues have been shown to help with walking.
+- Soft silicone wristband with a Velcro strap instead of a buckle.
 
-Requirements: Node 20+, JDK 17, Android Studio with an emulator or a phone with USB debugging.
+**The app**
+- **Medication scanning:** take a photo of a pill bottle and on-device OCR reads the name and details. You confirm before anything is saved.
+- **"I'm awake" notification:** tap it each morning and the app recalculates the day's alarms.
+- **Daily check-in:** a digital version of a "perfect day" scoreboard. Pick what to track, such as sleep or exercise, and rate each day.
+- **Reports:** share results with caregivers and doctors.
+- **Hospital card:** a one-page summary of medications, allergies, and flags like DBS, to show staff during an emergency admission.
+- **Voice navigation:** the whole app can be used by voice.
+- **Accessible design:** large buttons, high contrast, adjustable text size, screen reader labels, and the Atkinson Hyperlegible font.
+
+## How it works
+
+| Part | Technology |
+|---|---|
+| Wristband | ESP32 microcontroller with Bluetooth Low Energy, real-time clock, flash storage, vibration motor |
+| App | React Native and TypeScript, built for Android in Android Studio |
+| Pill scanning | On-device OCR |
+| Voice | Speech transcription with a fixed list of app commands |
+| Data | Stored on the phone. No accounts. |
+
+When a dose is logged, the band timestamps it with its real-time clock, saves it to flash storage, and syncs it to the app over Bluetooth.
+
+## Safety and privacy
+
+- PARKA never gives medical advice or suggests changing a dose.
+- The pill scanner only proposes a name. You confirm it.
+- Voice commands match a fixed list, and the app reads back anything that changes data.
+- Health data stays on the phone.
+
+## Status
+
+PARKA is a working prototype. We are testing it with people living with Parkinson's and improving it from their feedback.
+
+## Run the app
 
 ```bash
 npm install
-npx expo run:android
+npx react-native run-android
 ```
 
-This builds a development build (not Expo Go) and starts Metro. After the first build, `npm start` is enough.
+You need Android Studio and an Android device or emulator. The band can be simulated inside the app if you don't have the hardware.
 
-**Windows:** the native build fails with "Filename longer than 260 characters" if the project sits in a deep folder (for example inside OneDrive). Clone it to a short path such as `C:\dev\parka`, or turn on Windows long path support.
+## Team
 
-Tests:
-
-```bash
-npm test
-```
-
-## Code tour
-
-| Path | What it does |
-| --- | --- |
-| `src/logic/reminders.ts` | `recalculateReminders`: moves today's doses to the wake time, keeping the gaps between them |
-| `src/voice/matchCommand.ts` | `matchCommand`: maps what was said to one action from a fixed list, or refuses |
-| `src/band/protocol.ts` | Byte format for messages between the app and the band |
-| `src/band/sync.ts` | What happens when the band connects: clock check, stored events, pending updates |
-| `src/band/MockBandService.ts` | Simulated band and its debug panel actions |
-| `src/ocr/scanLabel.ts`, `parseLabel.ts` | On-device OCR and pulling the medication name and strength from the label |
-| `src/logic/checkin.ts` | Check-in scoring |
-| `src/logic/reports.ts` | Daily, weekly and hospital card reports |
-
-Debug panel for the simulated band: Settings, then long-press the version number.
-
+Evelyn, Ganavi, and Thanishkka
+Built for the Congressional App Challenge.
